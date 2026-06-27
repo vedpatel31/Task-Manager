@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Smart Task Manager Pro{% endblock %}
+{% block page_title %}Notification Feed{% endblock %}
+
+{% block content %}
+<div class="stat-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="m-0"><i class="fas fa-bell text-primary me-2"></i>Admin Notification Feed</h5>
+        {% if notifications %}
+            <button id="clearAllAdminNotif" class="btn btn-sm btn-outline-danger">
+                <i class="fas fa-trash-alt me-1"></i>Mark All Read
+            </button>
+        {% endif %}
+    </div>
+
+    {% if notifications %}
+        <div class="d-flex flex-column gap-3">
+            {% for notif in notifications %}
+                <div class="d-flex align-items-start gap-3 p-3 rounded-3 {% if not notif.is_read %}bg-light{% endif %} border" style="border-color: var(--border-color) !important; background-color: {% if not notif.is_read %}rgba(37, 99, 235, 0.03){% else %}var(--card-bg){% endif %};">
+                    <div class="rounded-circle bg-primary-soft d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; flex-shrink: 0; font-size: 1rem;">
+                        <i class="fas {% if notif.type == 'success' %}fa-check-circle text-success{% elif notif.type == 'danger' %}fa-exclamation-circle text-danger{% elif notif.type == 'warning' %}fa-key text-warning{% else %}fa-info-circle text-primary{% endif %}"></i>
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold" style="font-size: 0.9rem;">
+                                {% if notif.type == 'success' %}Success Alert{% elif notif.type == 'danger' %}System Error/Deletion{% elif notif.type == 'warning' %}Security Request{% else %}Notification{% endif %}
+                            </span>
+                            <span class="text-muted" style="font-size: 0.75rem;">{{ notif.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                        <p class="mb-0 text-muted" style="font-size: 0.85rem;">{{ notif.message }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="far fa-bell-slash fs-1 mb-3"></i>
+            <p class="mb-0">Your inbox is empty. No notifications at the moment.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('clearAllAdminNotif')?.addEventListener('click', () => {
+        fetch("{{ url_for('admin.read_all_notifications') }}", { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('All notifications marked read.', 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                }
+            });
+    });
+</script>
+{% endblock %}

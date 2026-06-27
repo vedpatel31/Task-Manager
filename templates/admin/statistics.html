@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Statistics & Analytics - Smart Task Manager Pro{% endblock %}
+{% block page_title %}Analytics & Reporting{% endblock %}
+
+{% block content %}
+<!-- Metrics Cards Summary -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-card-title">Total Tasks</div>
+            <h2 class="fw-bold mt-2" style="color: var(--accent-primary);">{{ metrics.total }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-card-title">Completed Tasks</div>
+            <h2 class="fw-bold mt-2" style="color: var(--success);">{{ metrics.completed }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-card-title">Pending Tasks</div>
+            <h2 class="fw-bold mt-2" style="color: var(--warning);">{{ metrics.pending }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center">
+            <div class="stat-card-title">Completion Rate</div>
+            <h2 class="fw-bold mt-2 text-primary">{{ metrics.completion_rate }}%</h2>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="row g-4">
+    <!-- Task Completion Rate -->
+    <div class="col-lg-6 col-12">
+        <div class="stat-card">
+            <h5 class="mb-4 text-center">Task Status Distribution</h5>
+            <div style="position: relative; height: 300px; width: 100%;">
+                <canvas id="completionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Priority Distribution -->
+    <div class="col-lg-6 col-12">
+        <div class="stat-card">
+            <h5 class="mb-4 text-center">Tasks by Priority</h5>
+            <div style="position: relative; height: 300px; width: 100%;">
+                <canvas id="priorityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Distribution -->
+    <div class="col-lg-6 col-12">
+        <div class="stat-card">
+            <h5 class="mb-4 text-center">Tasks by Category</h5>
+            <div style="position: relative; height: 300px; width: 100%;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Tasks Created -->
+    <div class="col-lg-6 col-12">
+        <div class="stat-card">
+            <h5 class="mb-4 text-center">Monthly Creation Trends</h5>
+            <div style="position: relative; height: 300px; width: 100%;">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        initDashboardCharts();
+    });
+</script>
+{% endblock %}

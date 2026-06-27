@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}User Dashboard - Smart Task Manager Pro{% endblock %}
+{% block page_title %}My Workspace{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="stat-card mb-4 p-4 text-white" style="background: linear-gradient(135deg, var(--accent-primary), #1d4ed8); border: none;">
+    <h3 class="fw-bold mb-2">Welcome Back, {{ current_user.name }}! 👋</h3>
+    <p class="mb-0 text-white-50" style="font-size: 0.95rem;">You have {{ metrics.pending }} pending tasks to complete. Stay organized and productive!</p>
+</div>
+
+<!-- Metrics Summary -->
+<div class="row g-4 mb-4">
+    <!-- Total Assigned -->
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-card-icon bg-primary-soft">
+                <i class="fas fa-list-check"></i>
+            </div>
+            <div class="stat-card-title">Assigned Tasks</div>
+            <h3 class="stat-card-value">{{ metrics.total }}</h3>
+        </div>
+    </div>
+    <!-- Pending -->
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-card-icon bg-warning-soft">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-card-title">Pending Tasks</div>
+            <h3 class="stat-card-value">{{ metrics.pending }}</h3>
+        </div>
+    </div>
+    <!-- Completed -->
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-card-icon bg-success-soft">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <div class="stat-card-title">Completed Tasks</div>
+            <h3 class="stat-card-value">{{ metrics.completed }} <span class="text-success" style="font-size: 0.85rem; font-weight: 500;">({{ metrics.completion_rate }}%)</span></h3>
+        </div>
+    </div>
+    <!-- Overdue -->
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-card-icon bg-danger-soft">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-card-title">Overdue Tasks</div>
+            <h3 class="stat-card-value">{{ metrics.overdue }}</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Search & Filters -->
+<div class="stat-card mb-4 p-3">
+    <form action="{{ url_for('user.dashboard') }}" method="GET" class="row g-3 align-items-center">
+        <!-- Search bar -->
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0" style="color: var(--text-secondary); border-color: var(--border-color);"><i class="fas fa-search"></i></span>
+                <input type="text" name="search" id="taskSearchInput" value="{{ search }}" class="form-control-custom ps-5 border-start-0" placeholder="Search tasks..." style="border-left: none;">
+            </div>
+        </div>
+        
+        <!-- Filter Priority -->
+        <div class="col-md-2 col-sm-4">
+            <select name="priority" class="form-control-custom" onchange="this.form.submit()">
+                <option value="">All Priorities</option>
+                <option value="High" {% if priority == 'High' %}selected{% endif %}>High</option>
+                <option value="Medium" {% if priority == 'Medium' %}selected{% endif %}>Medium</option>
+                <option value="Low" {% if priority == 'Low' %}selected{% endif %}>Low</option>
+            </select>
+        </div>
+
+        <!-- Filter Category -->
+        <div class="col-md-2 col-sm-4">
+            <select name="category" class="form-control-custom" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                <option value="Study" {% if category == 'Study' %}selected{% endif %}>Study</option>
+                <option value="Work" {% if category == 'Work' %}selected{% endif %}>Work</option>
+                <option value="Personal" {% if category == 'Personal' %}selected{% endif %}>Personal</option>
+                <option value="Shopping" {% if category == 'Shopping' %}selected{% endif %}>Shopping</option>
+            </select>
+        </div>
+
+        <!-- Filter Status -->
+        <div class="col-md-2 col-sm-4">
+            <select name="status" class="form-control-custom" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="Pending" {% if status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Completed" {% if status == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+
+        <!-- Filter Due -->
+        <div class="col-md-2">
+            <select name="due" class="form-control-custom" onchange="this.form.submit()">
+                <option value="">Due All</option>
+                <option value="due_today" {% if due == 'due_today' %}selected{% endif %}>Due Today</option>
+                <option value="overdue" {% if due == 'overdue' %}selected{% endif %}>Overdue</option>
+                <option value="upcoming" {% if due == 'upcoming' %}selected{% endif %}>Upcoming</option>
+            </select>
+        </div>
+    </form>
+</div>
+
+<!-- Task Cards Grid -->
+<div class="row g-4">
+    {% if tasks %}
+        {% for task in tasks %}
+            <div class="col-xl-4 col-md-6">
+                <div class="task-card">
+                    <div>
+                        <!-- Header -->
+                        <div class="task-card-header">
+                            <h6 class="task-card-title">{{ task.title }}</h6>
+                            <span class="badge-custom {% if task.priority == 'High' %}badge-high{% elif task.priority == 'Medium' %}badge-medium{% else %}badge-low{% endif %}">
+                                {{ task.priority }}
+                            </span>
+                        </div>
+                        
+                        <!-- Description -->
+                        <p class="task-card-description">{{ task.description or "No description details provided." }}</p>
+                        
+                        <!-- Category Tag -->
+                        <div class="mb-3">
+                            <span class="badge bg-secondary-soft text-secondary border px-2 py-1" style="font-size: 0.75rem; background-color: var(--bg-primary);">
+                                <i class="fas fa-folder me-1"></i>{{ task.category }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Footer -->
+                    <div class="task-card-footer">
+                        <!-- Date Deadline -->
+                        <div>
+                            {% set is_overdue = task.status != 'Completed' and task.deadline and task.deadline < now %}
+                            <div class="task-card-deadline {% if is_overdue %}text-danger fw-semibold{% endif %}">
+                                <i class="far fa-calendar-alt me-1"></i>Due: {{ task.deadline.strftime('%Y-%m-%d') if task.deadline else 'N/A' }}
+                                {% if is_overdue %}<span class="d-block text-danger" style="font-size: 0.7rem;">(Overdue)</span>{% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Update Form (Users can update status) -->
+                        <div class="d-flex align-items-center gap-2">
+                            <form action="{{ url_for('user.update_progress', task_id=task.id) }}" method="POST" class="m-0">
+                                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" style="font-size: 0.8rem; border-radius: 8px; background-color: var(--bg-primary); border-color: var(--border-color); color: var(--text-primary); cursor: pointer;">
+                                    <option value="Pending" {% if task.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                    <option value="Completed" {% if task.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                </select>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12 text-center py-5 text-muted">
+            <i class="fas fa-tasks-slash fs-1 mb-3"></i>
+            <p class="mb-0">No assigned tasks found matching your filter criteria.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

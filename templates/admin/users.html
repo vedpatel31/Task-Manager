@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management - Smart Task Manager Pro{% endblock %}
+{% block page_title %}User Management Console{% endblock %}
+
+{% block content %}
+<!-- Search and Filter Bar -->
+<div class="stat-card mb-4 p-3">
+    <form action="{{ url_for('admin.users') }}" method="GET" class="row g-3 align-items-center">
+        <!-- Search Input -->
+        <div class="col-lg-4 col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0" style="color: var(--text-secondary); border-color: var(--border-color);"><i class="fas fa-search"></i></span>
+                <input type="text" name="search" id="taskSearchInput" value="{{ search }}" class="form-control-custom ps-5 border-start-0" placeholder="Search by name, username, email..." style="border-left: none;">
+            </div>
+        </div>
+        
+        <!-- Filter Role -->
+        <div class="col-lg-3 col-md-6">
+            <select name="role" class="form-control-custom" onchange="this.form.submit()">
+                <option value="">All Roles</option>
+                <option value="admin" {% if role == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="user" {% if role == 'user' %}selected{% endif %}>User</option>
+            </select>
+        </div>
+
+        <!-- Filter Status -->
+        <div class="col-lg-3 col-md-6">
+            <select name="status" class="form-control-custom" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+
+        <!-- Create User Button -->
+        <div class="col-lg-2 col-md-6 text-end">
+            <button type="button" class="btn btn-primary-custom w-100 py-2" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                <i class="fas fa-user-plus me-2"></i>New User
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Users Table -->
+<div class="table-responsive-custom">
+    <table class="custom-table align-middle">
+        <thead>
+            <tr>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Email Address</th>
+                <th>Registration Date</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if users %}
+                {% for u in users %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle bg-primary-soft d-flex align-items-center justify-content-center fw-bold" style="width: 34px; height: 34px; font-size: 0.8rem;">
+                                    {{ u.name[0] | upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">{{ u.name }}</div>
+                                    <span class="badge bg-secondary" style="font-size: 0.65rem;">{{ u.role | upper }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@{{ u.username }}</td>
+                        <td>{{ u.email }}</td>
+                        <td style="font-size: 0.85rem; color: var(--text-secondary);">
+                            {{ u.created_at.strftime('%Y-%m-%d') }}
+                        </td>
+                        <td>
+                            {% if u.status == 'active' %}
+                                <span class="badge-custom badge-completed"><i class="fas fa-circle-check"></i> Active</span>
+                            {% else %}
+                                <span class="badge-custom badge-high"><i class="fas fa-circle-xmark"></i> Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <!-- Edit Button -->
+                                <button type="button" class="btn btn-sm btn-outline-secondary" style="color: var(--text-primary); border-color: var(--border-color);"
+                                        data-bs-toggle="modal" data-bs-target="#editUserModal-{{ u.id }}" title="Edit User">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                
+                                <!-- Delete Form (Don't let admin delete themselves) -->
+                                {% if current_user.id != u.id %}
+                                    <form action="{{ url_for('admin.delete_user', user_id=u.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete user @{{ u.username }}? This action cannot be undone.');" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete User">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Edit User Modal -->
+                    <div class="modal fade" id="editUserModal-{{ u.id }}" tabindex="-1" aria-labelledby="editUserModalLabel-{{ u.id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content" style="background-color: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+                                <div class="modal-header border-bottom" style="border-color: var(--border-color) !important;">
+                                    <h5 class="modal-title" id="editUserModalLabel-{{ u.id }}"><i class="fas fa-user-edit text-primary me-2"></i>Edit User: @{{ u.username }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter: var(--theme-close-btn);"></button>
+                                </div>
+                                <form action="{{ url_for('admin.update_user', user_id=u.id) }}" method="POST">
+                                    <div class="modal-body">
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Full Name</label>
+                                            <input type="text" name="name" class="form-control-custom" value="{{ u.name }}" required>
+                                        </div>
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Email Address</label>
+                                            <input type="email" name="email" class="form-control-custom" value="{{ u.email }}" required>
+                                        </div>
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Role</label>
+                                            <select name="role" class="form-control-custom" {% if current_user.id == u.id %}disabled{% endif %}>
+                                                <option value="user" {% if u.role == 'user' %}selected{% endif %}>User</option>
+                                                <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Status</label>
+                                            <select name="status" class="form-control-custom" {% if current_user.id == u.id %}disabled{% endif %}>
+                                                <option value="active" {% if u.status == 'active' %}selected{% endif %}>Active</option>
+                                                <option value="inactive" {% if u.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">New Password (Leave blank to keep current)</label>
+                                            <input type="password" name="password" class="form-control-custom" placeholder="New Password">
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-top" style="border-color: var(--border-color) !important;">
+                                        <button type="button" class="btn-secondary-custom py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn-primary-custom py-2 px-3" style="width: auto;">Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fas fa-users-slash fs-1 mb-3"></i>
+                        <p class="mb-0">No users found matching the filter criteria.</p>
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add User Modal -->
+<div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background-color: var(--card-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+            <div class="modal-header border-bottom" style="border-color: var(--border-color) !important;">
+                <h5 class="modal-title" id="addUserModalLabel"><i class="fas fa-user-plus text-primary me-2"></i>Create New Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('admin.users') }}" method="POST">
+                <div class="modal-body">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Full Name</label>
+                        <input type="text" name="name" class="form-control-custom" placeholder="e.g. John Doe" required>
+                    </div>
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Username</label>
+                        <input type="text" name="username" class="form-control-custom" placeholder="e.g. johndoe" required>
+                    </div>
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Email Address</label>
+                        <input type="email" name="email" class="form-control-custom" placeholder="e.g. john@example.com" required>
+                    </div>
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Role</label>
+                        <select name="role" class="form-control-custom">
+                            <option value="user" selected>User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Status</label>
+                        <select name="status" class="form-control-custom">
+                            <option value="active" selected>Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Password</label>
+                        <input type="password" name="password" class="form-control-custom" placeholder="Enter password (min 6 characters)" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-top" style="border-color: var(--border-color) !important;">
+                    <button type="button" class="btn-secondary-custom py-2 px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-primary-custom py-2 px-3" style="width: auto;">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
